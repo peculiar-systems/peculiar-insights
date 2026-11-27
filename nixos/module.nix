@@ -752,9 +752,15 @@ in
         default = true;
         description = "Run PostgreSQL on this host and create the database and roles";
       };
+      socket = mkOption {
+        type = types.str;
+        default = "/run/postgresql";
+        description = "Directory of the PostgreSQL server's socket, used by the default connection and by the Grafana data source";
+      };
       connection = mkOption {
         type = types.str;
-        default = "host=/run/postgresql dbname=peculiar-insights user=peculiar-insights";
+        default = "host=${cfg.database.socket} dbname=peculiar-insights user=peculiar-insights";
+        defaultText = lib.literalExpression ''"host=''${config.services.peculiar-insights.database.socket} dbname=peculiar-insights user=peculiar-insights"'';
         description = "libpq connection string; the default uses peer authentication over the local socket";
       };
     };
@@ -893,7 +899,7 @@ in
             name = "Peculiar Insights";
             uid = "peculiar-insights";
             type = "postgres";
-            url = "/run/postgresql";
+            url = cfg.database.socket;
             user = cfg.reporting.role;
             jsonData = {
               database = "peculiar-insights";
